@@ -13,10 +13,7 @@ public abstract class ExplosionMixin {
     @WrapMethod(method = "onExplosionDetonate")
     private static void countForOwner(ExplosionEvent.Detonate event, Operation<Void> original) {
         // The nearest observer can be somebody else standing in the pen.
-        if (event.getExplosion().getIndirectSourceEntity() instanceof ServerPlayer player) {
-            MobBudget.withSource(player, () -> original.call(event));
-        } else {
-            original.call(event);
-        }
+        var source = event.getExplosion().getIndirectSourceEntity();
+        MobBudget.withSource(source instanceof ServerPlayer player ? player : null, () -> original.call(event));
     }
 }
