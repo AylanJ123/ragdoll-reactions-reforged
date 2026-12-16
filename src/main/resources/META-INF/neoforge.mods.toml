@@ -1,0 +1,42 @@
+# AylanJ123 changed the release metadata, dependencies and mixin configuration.
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="ragdoll_reactions"
+version="0.8.0.1"
+displayName="Ragdoll Reactions Reforged"
+authors="Leonardoinc22, AylanJ123"
+description="Limits the number of mobs that ragdoll in a blast while preserving normal damage and knockback."
+
+[[mixins]]
+config="ragdoll-reactions-reforged.mixins.json"
+
+[[dependencies.ragdoll_reactions]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ragdoll_reactions]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ragdoll_reactions]]
+modId="sable"
+type="required"
+versionRange="[2.0.6,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.ragdoll_reactions]]
+modId="sable_player_ragdoll"
+type="required"
+versionRange="[0.8.1.1,0.8.2)"
+ordering="AFTER"
+side="BOTH"

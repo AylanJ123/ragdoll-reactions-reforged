@@ -1,0 +1,12 @@
+{
+    "required": true,
+    "package": "com.aylanj123.reactionsreforged.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "mixins": [
+        "ExplosionMixin",
+        "MobExplosionMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
