@@ -5,3 +5,10 @@ pluginManagement {
     }
 }
 rootProject.name = 'ragdoll-reactions-reforged'
+
+if (!providers.gradleProperty('ragdollsJar').isPresent()) {
+    if (!file('sable-ragdolls-reforged/settings.gradle').isFile()) {
+        throw new GradleException('Run git submodule update --init or supply -PragdollsJar=/path/to/sable-ragdolls-reforged-0.8.1.1.jar')
+    }
+    includeBuild('sable-ragdolls-reforged')
+}

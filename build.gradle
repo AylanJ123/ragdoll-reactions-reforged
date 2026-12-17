@@ -15,22 +15,52 @@ neoForge {
     }
 }
 
-// The public source branch predates the published API. Keep the exact Apache release as the base.
-def inputsDir = providers.gradleProperty('upstreamDir').getOrElse('../.ragdoll-qa/upstream')
-def upstream = file(new File(inputsDir, 'ragdoll_reactions-1.21.1-0.8.0.jar'))
-def modsDir = providers.gradleProperty('modsDir').getOrElse(
-        new File(System.getProperty('user.home'), 'curseforge/minecraft/Instances/CooperativeStarvation/mods').path)
-def digest = MessageDigest.getInstance('SHA-256').digest(upstream.bytes).encodeHex().toString()
-if (!digest.equalsIgnoreCase('AEAAA51C368E7A41589E329762EA87C4F8DB258E314C847B84B185B08C285AB3')) {
-    throw new GradleException("Unexpected upstream file $upstream")
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'Modrinth'
+                url = 'https://cdn.modrinth.com/data'
+                patternLayout { artifact '[organisation]/versions/[revision]/[module].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter {
+            includeGroup '6awFMFjR'
+            includeGroup 'T9PomCSv'
+        }
+    }
 }
 
-def sable = new File(modsDir, 'sable-neoforge-1.21.1-2.0.6.jar')
+// The public source branch predates the published API. Package the exact Apache release.
+def pinnedMod = { directory, projectId, versionId, name, sha256 ->
+    def release = configurations.detachedConfiguration(dependencies.create("${projectId}:${name}:${versionId}@jar"))
+    def local = providers.gradleProperty(directory).map { new File(file(it), "${name}.jar") }
+    local.orElse(providers.provider { release.singleFile }).map { jarFile ->
+        def digest = MessageDigest.getInstance('SHA-256').digest(jarFile.bytes).encodeHex().toString()
+        if (!digest.equalsIgnoreCase(sha256)) {
+            throw new GradleException("Unexpected SHA-256 for $jarFile")
+        }
+        jarFile
+    }
+}
+
+def upstream = pinnedMod('upstreamDir', '6awFMFjR', 'ITBE1E6c', 'ragdoll_reactions-1.21.1-0.8.0',
+        'AEAAA51C368E7A41589E329762EA87C4F8DB258E314C847B84B185B08C285AB3')
+def sable = pinnedMod('modsDir', 'T9PomCSv', 'fg9dTRz9', 'sable-neoforge-1.21.1-2.0.6',
+        '9C199157843BF953A47DFF625FC5BB41C01A90538D35AD18E6996BBCB8A617C2')
+
 dependencies {
     compileOnly files(upstream, sable)
     compileOnly files(zipTree(sable).matching { include 'META-INF/jarjar/sable-companion-common-*.jar' })
-    compileOnly files(file(providers.gradleProperty('ragdollsJar').getOrElse(
-            '../sable-ragdolls-reforged/build/libs/sable-ragdolls-reforged-0.8.1.1.jar')))
+    def ragdolls = providers.gradleProperty('ragdollsJar')
+    if (ragdolls.isPresent()) {
+        compileOnly files(ragdolls.get())
+    } else {
+        // The assembled JAR also contains the original mob API.
+        def base = gradle.includedBuild('sable-ragdolls-reforged')
+        compileOnly files(new File(base.projectDir, 'build/libs/sable-ragdolls-reforged-0.8.1.1.jar')).builtBy(base.task(':jar'))
+    }
 }
 
 jar {
