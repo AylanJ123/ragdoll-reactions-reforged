@@ -4,7 +4,9 @@
     "compatibilityLevel": "JAVA_21",
     "mixins": [
         "ExplosionMixin",
-        "MobExplosionMixin"
+        "MobExplosionMixin",
+        "MobDamageMixin",
+        "MobLauncherMixin"
     ],
     "injectors": {
         "defaultRequire": 1
