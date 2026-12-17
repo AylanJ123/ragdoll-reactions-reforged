@@ -6,6 +6,7 @@
         "ExplosionMixin",
         "MobExplosionMixin",
         "MobDamageMixin",
+        "MobImpactMixin",
         "MobLauncherMixin"
     ],
     "injectors": {

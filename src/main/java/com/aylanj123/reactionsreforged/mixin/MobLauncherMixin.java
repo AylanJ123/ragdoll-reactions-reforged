@@ -21,13 +21,16 @@ public abstract class MobLauncherMixin {
     @Shadow @Final private static Map<UUID, Long> MOB_COOLDOWNS;
     @Unique private static long reforgedLastCleanup;
 
-    // The first age check only decides whether to wait. Missing assemblies also return -1,
-    // which used to skip removal forever when a client never sent the model.
-    @Redirect(method = "onPostPhysicsTick", at = @At(value = "INVOKE", ordinal = 0,
+    // Both age checks used to rebuild the list of loaded bodies for every physics step.
+    // Only an outstanding model request should skip the native cleanup check.
+    @Redirect(method = "onPostPhysicsTick", at = @At(value = "INVOKE",
             target = "Ldev/leo/sableplayerragdoll/mob/api/MobRagdollSession;elapsedTicks()J"))
-    private static long waitForModel(MobRagdollSession session) {
+    private static long reactionAge(MobRagdollSession session) {
         LivingEntity mob = session.entity();
-        return !mob.isRemoved() && MobRagdollAssembly.hasPendingLaunch(mob.getUUID()) ? -1L : 0L;
+        if (mob.isRemoved()) return 0;
+        if (MobRagdollAssembly.hasPendingLaunch(mob.getUUID())) return -1;
+        var saved = mob.getPersistentData().getCompound("sable_player_ragdoll_mob_recovery");
+        return Math.max(0, mob.level().getGameTime() - saved.getLong("CreatedAt"));
     }
 
     @Inject(method = "canTarget", at = @At("HEAD"))
